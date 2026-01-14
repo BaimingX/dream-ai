@@ -1,9 +1,28 @@
 import { GoogleGenAI } from "@google/genai";
 import { AnalysisStyle } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const getGenAI = () => {
+  // 1. Try to get from localStorage (Client-side)
+  if (typeof window !== 'undefined') {
+    const storedKey = localStorage.getItem('gemini_api_key');
+    if (storedKey) return new GoogleGenAI({ apiKey: storedKey });
+  }
+
+  // 2. Fallback to Env var
+  if (process.env.API_KEY) {
+    return new GoogleGenAI({ apiKey: process.env.API_KEY });
+  }
+
+  console.warn("API_KEY is missing in both localStorage and environment variables.");
+  return null;
+};
 
 export const analyzeDream = async (dreamText: string, style: AnalysisStyle): Promise<string> => {
+  const ai = getGenAI();
+  if (!ai) {
+    return "无法连接到梦境解析服务：未配置 API Key。请点击右上角设置按钮输入您的 API Key，或检查系统配置。";
+  }
+
   try {
     const prompt = `
       用户提供了一个梦境，请根据以下风格进行解析：${style}。
@@ -21,7 +40,7 @@ export const analyzeDream = async (dreamText: string, style: AnalysisStyle): Pro
     `;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-2.0-flash-exp',
       contents: prompt,
       config: {
         systemInstruction: "你是一个专业的解梦AI助手，擅长各种心理学流派和传统解梦。你的语气平和、神秘且充满智慧。",

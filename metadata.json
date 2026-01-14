@@ -1,0 +1,5 @@
+{
+  "name": "DreamWhisper AI",
+  "description": "An iOS-styled, conversational dream interpretation AI using a WeChat-like interface. Uses Gemini to analyze dreams in various psychological or mystical styles.",
+  "requestFramePermissions": []
+}
